@@ -270,8 +270,7 @@ async def test_classic_mode_role_privacy_clues_voting_and_final_guess(api_client
         else:
             assert pr["points_earned"] == 0
 
-    lb = (await api_client.get("/api/leaderboard")).json()["leaderboard"]
-    assert len(lb) >= 2
+    assert (await api_client.get("/api/leaderboard")).status_code == 404
 
 
 @pytest.mark.asyncio

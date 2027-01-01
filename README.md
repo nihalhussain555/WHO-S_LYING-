@@ -23,8 +23,8 @@ A full-stack, real-time multiplayer social deduction party game built with **Rea
   - Room-isolated FastAPI WebSockets (`/ws/rooms/{room_code}`) with token authentication, typing indicators, emoji reactions, reconnection state restoration, host disconnect grace period & host migration, and MongoDB-backed cross-worker event polling.
 - **Same-Device Pass & Play (`/local`)**:
   - Privacy-shielded local mode for 2–10 friends sharing one device.
-- **Scoring & Leaderboards**:
-  - Idempotent per-event scoring (+100 identify imposter, +25 innocent survives, +50 imposter survives vote, +150 imposter word guess, +150 undercover wins, +50 correct final vote), MVP tracking, guest career statistics, and global leaderboard.
+- **Scoring & MVP Tracking**:
+  - Idempotent per-event scoring (+100 identify imposter, +25 innocent survives, +50 imposter survives vote, +150 imposter word guess, +150 undercover wins, +50 correct final vote), MVP tracking, and guest career statistics.
 - **Audio, Settings & PWA**:
   - Web Audio API synthesized sound effects + optional ambient pad, mute/volume/reduced-motion/language settings, `manifest.webmanifest`, service worker, and offline fallback page.
 

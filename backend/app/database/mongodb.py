@@ -50,8 +50,6 @@ class DatabaseManager:
         await db.votes.create_index([("round_id", ASCENDING), ("voter_id", ASCENDING)], unique=True)
         await db.messages.create_index([("room_id", ASCENDING), ("created_at", ASCENDING)])
         await db.word_categories.create_index([("name_lower", ASCENDING)], unique=True)
-        await db.leaderboards.create_index([("player_id", ASCENDING)], unique=True)
-        await db.leaderboards.create_index([("total_points", DESCENDING)])
         # Event log / cross-worker pubsub table (TTL 2 hours)
         await db.room_events.create_index([("room_code", ASCENDING), ("seq", ASCENDING)])
         try:

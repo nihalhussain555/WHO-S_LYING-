@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  Award,
   BookOpen,
   Download,
   HelpCircle,
@@ -87,13 +86,6 @@ export function Navbar({ installPromptEvent, onInstallPwa }) {
               Categories
             </Link>
             <Link
-              to="/leaderboard"
-              className="px-3.5 py-2 rounded-xl hover:text-[#F8F7FF] hover:bg-white/5 transition flex items-center gap-1.5"
-            >
-              <Award className="w-4 h-4" />
-              Leaderboard
-            </Link>
-            <Link
               to="/settings"
               className="px-3.5 py-2 rounded-xl hover:text-[#F8F7FF] hover:bg-white/5 transition flex items-center gap-1.5"
             >
@@ -167,13 +159,6 @@ export function Navbar({ installPromptEvent, onInstallPwa }) {
               className="block px-3 py-2.5 rounded-xl text-sm text-[#F8F7FF] hover:bg-white/5"
             >
               Categories
-            </Link>
-            <Link
-              to="/leaderboard"
-              onClick={() => setMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-xl text-sm text-[#F8F7FF] hover:bg-white/5"
-            >
-              Leaderboard
             </Link>
             <Link
               to="/settings"

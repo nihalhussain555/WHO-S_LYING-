@@ -3,7 +3,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from app.core.rate_limit import client_rate_limit
 from app.database.mongodb import get_db, utc_now
 from app.schemas.api import CreateCategoryRequest, GuestProfileRequest
-from app.services import category_service, room_service, scoring_service
+from app.services import category_service, room_service
 
 router = APIRouter(prefix="/api", tags=["meta"])
 
@@ -60,9 +60,3 @@ async def create_category(
         [p.model_dump() for p in payload.word_pairs],
     )
     return {"category": cat}
-
-
-@router.get("/leaderboard")
-async def get_leaderboard(db: AsyncIOMotorDatabase = Depends(get_db)):
-    entries = await scoring_service.get_leaderboard(db)
-    return {"leaderboard": entries}

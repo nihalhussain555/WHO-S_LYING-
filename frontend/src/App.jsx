@@ -8,7 +8,6 @@ import { JoinRoomPage } from "./pages/JoinRoom/JoinRoomPage";
 import { LobbyPage } from "./pages/Lobby/LobbyPage";
 import { GameArenaPage } from "./pages/Game/GameArenaPage";
 import { ResultsPage } from "./pages/Results/ResultsPage";
-import { LeaderboardPage } from "./pages/Leaderboard/LeaderboardPage";
 import { SettingsPage } from "./pages/Settings/SettingsPage";
 import { CategoriesPage } from "./pages/Categories/CategoriesPage";
 import { LocalPassAndPlayPage } from "./pages/LocalPlay/LocalPassAndPlayPage";
@@ -29,7 +28,6 @@ export function App() {
           <Route path="/game/:roomCode" element={<GameArenaPage />} />
           <Route path="/results/:gameId" element={<ResultsPage />} />
           <Route path="/local" element={<LocalPassAndPlayPage />} />
-          <Route path="/leaderboard" element={<LeaderboardPage />} />
           <Route path="/categories" element={<CategoriesPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

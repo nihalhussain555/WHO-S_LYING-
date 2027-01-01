@@ -1,7 +1,6 @@
 from collections import defaultdict
 from typing import Dict, List, Optional
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from app.database.mongodb import utc_now
 from app.models.domain import DEFAULT_SCORING, GameMode, RoleType
 
 
@@ -14,7 +13,7 @@ async def calculate_and_persist_game_scores(
     final_guess_winner_id: Optional[str] = None,
 ) -> dict:
     """
-    Computes idempotent scores for a finished game, updates users and leaderboards,
+    Computes idempotent scores for a finished game, updates user statistics,
     and returns the full breakdown + MVP.
     """
     # Idempotency check: if scores already finalized on game doc, return them
@@ -158,7 +157,6 @@ async def calculate_and_persist_game_scores(
             best_score = pts
             mvp_player_id = pid
 
-    now = utc_now()
     for p in active_players:
         pid = p["player_id"]
         pts = points_by_player.get(pid, 0)
@@ -187,19 +185,6 @@ async def calculate_and_persist_game_scores(
                     }
                 },
             )
-            await db.leaderboards.update_one(
-                {"player_id": pid},
-                {
-                    "$set": {"username": p["username"], "avatar": p["avatar"], "updated_at": now},
-                    "$inc": {
-                        "total_points": pts,
-                        "total_wins": 1 if won else 0,
-                        "games_played": 1,
-                    },
-                },
-                upsert=True,
-            )
-
     summary = {
         "points_by_player": dict(points_by_player),
         "breakdown_by_player": dict(breakdown_by_player),
@@ -210,12 +195,3 @@ async def calculate_and_persist_game_scores(
         {"$set": {"scores_finalized": True, "score_summary": summary}},
     )
     return summary
-
-
-async def get_leaderboard(db: AsyncIOMotorDatabase, limit: int = 50) -> List[dict]:
-    return (
-        await db.leaderboards.find({}, {"_id": 0})
-        .sort([("total_points", -1), ("total_wins", -1)])
-        .limit(limit)
-        .to_list(length=limit)
-    )
