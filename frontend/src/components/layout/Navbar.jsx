@@ -73,11 +73,29 @@ export function Navbar({ installPromptEvent, onInstallPwa }) {
   const menuDialogRef = useRef(null);
   const menuScrollPositionRef = useRef({ x: 0, y: 0 });
   const menuLocationRef = useRef("");
+  const menuScrollCapturedRef = useRef(false);
   const { soundEnabled, setSetting } = useSettingsStore();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const closeMobileMenu = () => setMenuOpen(false);
+  const closeMobileMenu = () => {
+    menuScrollCapturedRef.current = false;
+    setMenuOpen(false);
+  };
+  const rememberMenuScrollPosition = () => {
+    if (menuOpen || menuScrollCapturedRef.current) return;
+    menuScrollPositionRef.current = { x: window.scrollX, y: window.scrollY };
+    menuLocationRef.current = `${location.pathname}${location.search}${location.hash}`;
+    menuScrollCapturedRef.current = true;
+  };
+  const toggleMobileMenu = () => {
+    if (menuOpen) {
+      closeMobileMenu();
+    } else {
+      rememberMenuScrollPosition();
+      setMenuOpen(true);
+    }
+  };
 
   useEffect(() => {
     closeMobileMenu();
@@ -90,10 +108,7 @@ export function Navbar({ installPromptEvent, onInstallPwa }) {
     const body = document.body;
     const appRoot = document.getElementById("root");
     const appWasInert = appRoot?.hasAttribute("inert") ?? false;
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
-    menuScrollPositionRef.current = { x: scrollX, y: scrollY };
-    menuLocationRef.current = `${location.pathname}${location.search}${location.hash}`;
+    const { x: scrollX, y: scrollY } = menuScrollPositionRef.current;
     const previousRootOverflow = root.style.overflow;
     const previousBodyStyles = {
       position: body.style.position,
@@ -257,7 +272,13 @@ export function Navbar({ installPromptEvent, onInstallPwa }) {
             <button
               type="button"
               ref={menuButtonRef}
-              onClick={() => setMenuOpen((open) => !open)}
+              onPointerDown={rememberMenuScrollPosition}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  rememberMenuScrollPosition();
+                }
+              }}
+              onClick={toggleMobileMenu}
               className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#14121F] text-[#F8F7FF] transition-colors hover:border-[#A78BFA]/40 hover:bg-[#1C192A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
               aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={menuOpen}
