@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   Download,
@@ -18,9 +18,28 @@ import { HowToPlayModal } from "../common/HowToPlayModal";
 export function Navbar({ installPromptEvent, onInstallPwa }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [howToOpen, setHowToOpen] = useState(false);
+  const menuButtonRef = useRef(null);
   const { soundEnabled, setSetting } = useSettingsStore();
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.search, location.hash]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
 
   const toggleSound = () => {
     const next = !soundEnabled;
@@ -43,7 +62,10 @@ export function Navbar({ installPromptEvent, onInstallPwa }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link
             to="/"
-            onClick={() => soundEngine.play("click")}
+            onClick={() => {
+              setMenuOpen(false);
+              soundEngine.play("click");
+            }}
             className="flex items-center gap-2.5 group"
           >
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#A78BFA] flex items-center justify-center shadow-lg shadow-purple-900/40 group-hover:scale-105 transition">
@@ -125,57 +147,75 @@ export function Navbar({ installPromptEvent, onInstallPwa }) {
 
             <button
               type="button"
+              ref={menuButtonRef}
               onClick={() => setMenuOpen((o) => !o)}
               className="md:hidden w-9 h-9 rounded-xl bg-[#14121F] border border-white/10 flex items-center justify-center text-[#F8F7FF] cursor-pointer"
-              aria-label="Toggle menu"
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
             >
               {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {menuOpen && (
-          <div className="md:hidden border-t border-white/5 bg-[#14121F] px-4 py-4 space-y-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setHowToOpen(true);
-              }}
-              className="w-full text-left px-3 py-2.5 rounded-xl text-sm text-[#F8F7FF] hover:bg-white/5"
-            >
-              How to Play
-            </button>
-            <button
-              type="button"
-              onClick={handleModesClick}
-              className="w-full text-left px-3 py-2.5 rounded-xl text-sm text-[#F8F7FF] hover:bg-white/5"
-            >
-              Game Modes
-            </button>
-            <Link
-              to="/categories"
-              onClick={() => setMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-xl text-sm text-[#F8F7FF] hover:bg-white/5"
-            >
-              Categories
-            </Link>
-            <Link
-              to="/settings"
-              onClick={() => setMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-xl text-sm text-[#F8F7FF] hover:bg-white/5"
-            >
-              Settings
-            </Link>
-            <Link
-              to="/create"
-              onClick={() => setMenuOpen(false)}
-              className="block text-center mt-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#A78BFA] text-sm font-semibold text-white"
-            >
-              Play Now
-            </Link>
-          </div>
-        )}
+        <nav
+          id="mobile-navigation"
+          aria-label="Mobile navigation"
+          hidden={!menuOpen}
+          className="md:hidden border-t border-white/5 bg-[#14121F] px-4 py-4 space-y-1.5"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              setHowToOpen(true);
+            }}
+            className="w-full text-left px-3 py-2.5 rounded-xl text-sm text-[#F8F7FF] hover:bg-white/5"
+          >
+            How to Play
+          </button>
+          <button
+            type="button"
+            onClick={handleModesClick}
+            className="w-full text-left px-3 py-2.5 rounded-xl text-sm text-[#F8F7FF] hover:bg-white/5"
+          >
+            Game Modes
+          </button>
+          <NavLink
+            to="/categories"
+            onClick={() => setMenuOpen(false)}
+            className={({ isActive }) =>
+              `block px-3 py-2.5 rounded-xl text-sm ${
+                isActive
+                  ? "bg-white/10 text-[#A78BFA]"
+                  : "text-[#F8F7FF] hover:bg-white/5"
+              }`
+            }
+          >
+            Categories
+          </NavLink>
+          <NavLink
+            to="/settings"
+            onClick={() => setMenuOpen(false)}
+            className={({ isActive }) =>
+              `block px-3 py-2.5 rounded-xl text-sm ${
+                isActive
+                  ? "bg-white/10 text-[#A78BFA]"
+                  : "text-[#F8F7FF] hover:bg-white/5"
+              }`
+            }
+          >
+            Settings
+          </NavLink>
+          <Link
+            to="/create"
+            onClick={() => setMenuOpen(false)}
+            className="block text-center mt-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#A78BFA] text-sm font-semibold text-white"
+          >
+            Play Now
+          </Link>
+        </nav>
       </header>
 
       <HowToPlayModal open={howToOpen} onClose={() => setHowToOpen(false)} />
