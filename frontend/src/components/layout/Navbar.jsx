@@ -11,7 +11,6 @@ import {
   Menu,
   Play,
   Settings,
-  Sparkles,
   Volume2,
   VolumeX,
   X,
@@ -48,19 +47,13 @@ function BrandLink({ onClick }) {
     <Link
       to="/"
       onClick={onClick}
-      className="pointer-events-auto flex items-center gap-2.5 group"
+      className="pointer-events-auto flex shrink-0 items-center group"
     >
-      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#A78BFA] flex items-center justify-center shadow-lg shadow-purple-900/40 group-hover:scale-105 transition">
-        <Sparkles className="w-4 h-4 text-white" />
-      </div>
-      <div className="leading-tight">
-        <span className="font-display font-bold text-base sm:text-lg tracking-tight text-[#F8F7FF]">
-          WHO&apos;S LYING?
-        </span>
-        <span className="hidden md:block text-[10px] uppercase tracking-[0.22em] text-[#9993AA]">
-          Trust No One
-        </span>
-      </div>
+      <img
+        src="/logo.png"
+        alt="WHO'S LYING?"
+        className="h-11 w-auto max-w-[190px] object-contain object-left transition-transform group-hover:scale-[1.03]"
+      />
     </Link>
   );
 }
